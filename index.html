@@ -5,16 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PDF Viewer</title>
   <style>
+    html,
     body {
       margin: 0;
       padding: 0;
+      background: #fff;
     }
 
-    #pages canvas {
+    .pdf-page {
+      width: 210mm;
+      height: 297mm;
+      margin: 0 auto 12px;
+      background: #fff;
+    }
+
+    .pdf-page canvas {
       display: block;
-      margin: 0 0 12px;
-      max-width: 100%;
-      height: auto;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
     }
 
     #error {
@@ -41,7 +50,7 @@
     let renderGeneration = 0;
     let resizeTimer;
 
-    pagesElement.addEventListener("contextmenu", event => {
+    document.addEventListener("contextmenu", event => {
       event.preventDefault();
     });
 
@@ -60,7 +69,6 @@
 
         canvas.width = Math.ceil(viewport.width * pixelRatio);
         canvas.height = Math.ceil(viewport.height * pixelRatio);
-        canvas.style.width = `${viewport.width}px`;
 
         const task = page.render({
           canvasContext: canvas.getContext("2d"),
@@ -95,9 +103,12 @@
       for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
         const page = await pdf.getPage(pageNumber);
         const viewport = page.getViewport({ scale: 1.5 });
+        const pageElement = document.createElement("section");
         const canvas = document.createElement("canvas");
 
-        pagesElement.appendChild(canvas);
+        pageElement.className = "pdf-page";
+        pageElement.appendChild(canvas);
+        pagesElement.appendChild(pageElement);
         pageCanvases.push({ page, canvas, viewport });
       }
 
