@@ -41,6 +41,10 @@
     let renderGeneration = 0;
     let resizeTimer;
 
+    pagesElement.addEventListener("contextmenu", event => {
+      event.preventDefault();
+    });
+
     async function renderPages() {
       const generation = ++renderGeneration;
 
